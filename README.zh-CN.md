@@ -50,13 +50,23 @@
 
 ## 环境要求
 
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) `0.1.2-rc.1` 到 `0.2.1-rc.x`，带
-  `web` 和/或 `headless` profile。两条 API 线都支持：0.1.x 上插件会注册自己的设置分区；0.2.x 移除了该注册接口，
-  插件改为读取入口配置与 GUI 卡片写入的凭据引用。**已在 DeepSeek Harness 桌面版（Node 24 / 自带 corepack pnpm）实测。**
+- 支持 DeepSeek Harness 的 `desktop`、`web` 和 `headless` 配置。兼容范围见 `package.json` 中的 `peerDependencies`。
+- 在 Windows 桌面版 0.3.0-rc.2 上已验证 AnySearch 能加载并被选为网页搜索提供方。网络请求测试使用模拟响应。
+
 - 一个 [AnySearch](https://anysearch.com) API Key（低额度匿名使用可不配 Key；建议配置以保证稳定）。
 - 构建需要 Node.js `>= 20` 与 `pnpm`（Harness 桌面版自带）。
 
 ## 安装
+
+### 桌面版安装
+
+从 [GitHub Releases](https://github.com/mcxianyujun/dsh-web-search-anysearch/releases/tag/v0.1.3) 下载编译好的 `.tgz` 包。
+首次启动桌面端后，从应用菜单完全退出。将安装包保存在固定目录，在该目录使用桌面端的 dsh 命令运行以下安装指令，再打开桌面端。在「插件 → 内置插件配置 → 网页搜索与获取」选择 AnySearch 并保存。
+已有 Web 配置的用户也需要在 desktop 配置中启用插件。
+
+```sh
+dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.3.tgz
+```
 
 ### 方式一：使用 DSH CLI 从 npm 安装
 

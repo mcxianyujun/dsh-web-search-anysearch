@@ -52,16 +52,23 @@ installer** (see [Installation](#installation)). The Windows installer flow is:
 
 ## Requirements
 
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) `0.1.2-rc.1` through
-  `0.2.1-rc.x` with a `web` and/or `headless` profile. Both API lines are supported: on 0.1.x the
-  plugin installs its settings section, on 0.2.x (which removed the installer) it reads the entry's
-  configuration and the credential references written by the GUI card. **Tested with the DeepSeek
-  Harness desktop install (Node 24 / pnpm via corepack).**
+- DeepSeek Harness profiles include `desktop`, `web` and `headless`. See `peerDependencies` in `package.json` for supported versions.
+- Verified provider registration and selection on Windows Desktop 0.3.0-rc.2. HTTP tests use mocked responses.
+
 - An [AnySearch](https://anysearch.com) API key (optional for low-rate anonymous use; recommended
   for reliable access).
 - Node.js `>= 20` and `pnpm` for the build step (the Harness desktop bundle ships both).
 
 ## Installation
+
+### Desktop installation
+
+Download the compiled tarball from [GitHub Releases](https://github.com/mcxianyujun/dsh-web-search-anysearch/releases/tag/v0.1.3).
+Launch Desktop once, then fully quit it from the application menu. Keep the tarball in a permanent folder, run the command below there with the Desktop dsh CLI, then reopen Desktop. In Plugins, open the built-in Web Search and Fetch settings, select AnySearch and save. Desktop uses a separate profile from Web.
+
+```sh
+dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.3.tgz
+```
 
 ### Option 1 — Install from npm with the DSH CLI
 

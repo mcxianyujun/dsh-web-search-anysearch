@@ -6,7 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Compatibility with the DeepSeek Harness `0.2.1-rc.x` API line.
+## [0.1.3] - 2026-12-14
+
+### Desktop support
+
+- Enable the AnySearch provider on DeepSeek Harness Desktop 0.3.0-rc.2.
+- Build and test against the 0.3.0-rc.2 packages and check legacy peer ranges in CI.
 
 ### Fixed
 
@@ -15,7 +20,7 @@ Compatibility with the DeepSeek Harness `0.2.1-rc.x` API line.
   `registerSearchProvider` ran, so the provider never registered and every search failed with
   `WEB_PROVIDER_UNAVAILABLE`. The installer is now feature-detected: 0.1.x still gets its settings
   section, 0.2.x skips it and keeps reading the entry config plus the GUI card's credential refs.
-- Peer ranges now accept both API lines (`^0.1.2-rc.1 || ^0.2.1-rc.3`), so `dsh plugin add` no
+- Peer ranges now accept all three API lines (`^0.1.2-rc.1 || ^0.2.1-rc.3 || ^0.3.0-rc.2`), so `dsh plugin add` no
   longer rejects the package as incompatible on 0.2.x.
 
 ### Added
