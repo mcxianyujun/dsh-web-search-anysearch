@@ -98,5 +98,5 @@ if ($DryRun) {
     Write-Host 'Dry run complete — nothing was written.'
 } else {
     Write-Host "Installation complete. Restart DeepSeek Harness for the changes to take effect."
-    Write-Host 'Then open Settings → 网页搜索（AnySearch）and enter your AnySearch API key (stored by the DSH credentials service).'
+    Write-Host 'Optional: add an AnySearch API key in Settings → 网页搜索（AnySearch）.'
 }

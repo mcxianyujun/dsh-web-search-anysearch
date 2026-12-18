@@ -2,7 +2,7 @@
  * dsh-web-search-anysearch - an independent AnySearch-backed
  * WebSearchProvider for the DeepSeek Harness web capability seam (`ctx.web`).
  *
- * AnySearch is a plain search API: `POST {baseURL}/v1/search` with
+ * AnySearch is a plain search API: `POST {baseURL}/v1/search` with optional
  * `Authorization: Bearer <key>` and a JSON body `{query, max_results, format, ...}`.
  * It is deliberately NOT the Anthropic-compatible Messages API the shipped
  * `web-search-deepseek` provider speaks, so this provider never issues a model
@@ -52,7 +52,7 @@ export const ANYSEARCH_MAX_RESULTS_LIMIT = 20;
 /** Provider default when the seam passes no bound. */
 export const ANYSEARCH_DEFAULT_MAX_RESULTS = 10;
 /** Attribution header sent on every request; bump with the package version. */
-const USER_AGENT = 'deepseek-harness-web-search-anysearch/0.1.0';
+const USER_AGENT = 'deepseek-harness-web-search-anysearch/0.1.4';
 //#endregion
 
 /** Options one search operation resolves against (a per-operation snapshot). */
@@ -90,14 +90,12 @@ export class AnySearchProvider {
   /** Cheap local usability check; never makes a network call. */
   available(): boolean {
     const options = this.resolveOptions();
-    const hasKey =
-      (options.apiKey?.length ?? 0) > 0 || options.resolveApiKey !== undefined;
     const hasUrl = URL.canParse(options.baseURL);
     const resultsInRange =
       Number.isInteger(options.maxResults) &&
       options.maxResults >= 1 &&
       options.maxResults <= ANYSEARCH_MAX_RESULTS_LIMIT;
-    return hasKey && hasUrl && resultsInRange;
+    return hasUrl && resultsInRange;
   }
 
   async search(
@@ -142,7 +140,7 @@ export class AnySearchProvider {
         method: 'POST',
         redirect: 'error',
         headers: {
-          authorization: `Bearer ${apiKey}`,
+          ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
           'content-type': 'application/json',
           accept: 'application/json',
           'user-agent': USER_AGENT,
@@ -184,9 +182,10 @@ export class AnySearchProvider {
   }
 
   /** Resolve one operation's credential without retaining it on the provider. */
-  private async apiKey(options: AnySearchOptions, signal?: AbortSignal): Promise<string> {
+  private async apiKey(options: AnySearchOptions, signal?: AbortSignal): Promise<string | undefined> {
     throwIfSearchAborted(signal);
-    if (options.apiKey !== undefined && options.apiKey.length > 0) return options.apiKey;
+    const literal = options.apiKey?.trim();
+    if (literal) return literal;
     let resolved: string | undefined;
     try {
       resolved = await abortable(options.resolveApiKey?.() ?? Promise.resolve(undefined), signal);
@@ -198,11 +197,7 @@ export class AnySearchProvider {
         { cause: error },
       );
     }
-    if (resolved !== undefined && resolved.length > 0) return resolved;
-    throw new WebError(
-      `AnySearch search has no API key for "${options.apiKeyEnv ?? ANYSEARCH_DEFAULT_API_KEY_ENV}"; store it through the credentials service (the Plugins -> Web Search (AnySearch) card writes it), export it in the launching environment, or set a literal "apiKey" in the web-search-anysearch config`,
-      'WEB_PROVIDER_CREDENTIAL_MISSING',
-    );
+    return nonEmpty(resolved?.trim());
   }
 }
 
@@ -265,7 +260,7 @@ function isAbortError(error: unknown): boolean {
 //#region plugin registration
 /**
  * Register an AnySearch-backed provider in `ctx.web`. It calls the plain
- * search endpoint `POST {baseURL}/v1/search` with `Authorization: Bearer` and
+ * search endpoint `POST {baseURL}/v1/search` with optional `Authorization: Bearer` and
  * a JSON body, and maps the JSON envelope's `data.results[]` into the seam's
  * normalized `WebSearchResult`. Credentials refs are independent of
  * `DEEPSEEK_API_KEY` (default `ANYSEARCH_API_KEY`).

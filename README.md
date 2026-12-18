@@ -4,11 +4,11 @@
 
 Use [AnySearch](https://anysearch.com) with the native `web_search` tool in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The plugin returns titles, links and snippets, deduplicates URLs and leaves web fetching and model selection unchanged. No separate MCP server is required.
 
-**Plugin v0.1.3 requires an AnySearch API key.** [AnySearch offers limited keyless access](https://www.anysearch.com/docs/usage-and-rate-limits), but [this version](src/index.ts) checks for a key before sending a request. A DeepSeek model key cannot authenticate an AnySearch request.
+**v0.1.4 supports keyless search.** Without a key the plugin omits the `Authorization` header and uses [AnySearch’s limited keyless access](https://www.anysearch.com/docs/usage-and-rate-limits). Configured AnySearch keys still use Bearer authentication.
 
 ## Desktop quick start
 
-These steps target Windows Desktop 0.3.0-rc.2 and plugin v0.1.3. We verified provider registration on Desktop and tested installation and removal in an isolated profile.
+These steps target Windows Desktop 0.3.0-rc.2 and plugin v0.1.4.
 
 ### 1. Install or upgrade
 
@@ -17,32 +17,32 @@ Launch Desktop once. Use the application menu to set up the `dsh` command, then 
 Open a new PowerShell window and run the following command. It also upgrades an earlier npm installation.
 
 ```powershell
-dsh plugin --profile desktop add dsh-web-search-anysearch@0.1.3
+dsh plugin --profile desktop add dsh-web-search-anysearch@0.1.4
 ```
 
 If PowerShell cannot find `dsh`, use the bundled CLI at the default Windows installation path.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-web-search-anysearch@0.1.3
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-web-search-anysearch@0.1.4
 ```
 
 <details>
 <summary>Install from a GitHub release instead</summary>
 
-Download `dsh-web-search-anysearch-0.1.3.tgz` and `SHA256SUMS` from [v0.1.3](https://github.com/mcxianyujun/dsh-web-search-anysearch/releases/tag/v0.1.3). Keep the tarball in a permanent directory because the profile references its path. Compare the hash with the published checksum before installing.
+Download `dsh-web-search-anysearch-0.1.4.tgz` and `SHA256SUMS` from [v0.1.4](https://github.com/mcxianyujun/dsh-web-search-anysearch/releases/tag/v0.1.4). Keep the tarball in a permanent directory because the profile references its path. Compare the hash with the published checksum before installing.
 
 ```powershell
-Get-FileHash ./dsh-web-search-anysearch-0.1.3.tgz -Algorithm SHA256
-dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.3.tgz
+Get-FileHash ./dsh-web-search-anysearch-0.1.4.tgz -Algorithm SHA256
+dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.4.tgz
 ```
 
 </details>
 
-### 2. Select the provider and save your key
+### 2. Select the provider
 
 1. Reopen Desktop. In **Plugins**, open the built-in **Web Search and Fetch** settings.
 2. Select `anysearch` as the **web search provider** and save. Leave the fetch provider unchanged.
-3. In **Web Search (AnySearch)**, save your AnySearch API key and check its status. Skip this step if the key is already configured.
+3. Skip key setup for keyless access. To use your account quota, save an AnySearch API key in **Web Search (AnySearch)**.
 
 Desktop and Web use separate profiles. Install the plugin in `desktop` even if you previously used it in Web. When switching from a source installation in the same profile, use the matching uninstaller first to avoid duplicate registration.
 
@@ -60,7 +60,7 @@ Start with the defaults. **Saving blank fields preserves their values. Reset cle
 
 | Setting | Credential reference | Default and accepted values |
 | --- | --- | --- |
-| API key | `ANYSEARCH_API_KEY` | Required by v0.1.3 |
+| API key | `ANYSEARCH_API_KEY` | Optional for keyless search |
 | Base URL | `ANYSEARCH_BASE_URL` | `https://api.anysearch.com`. The plugin appends `/v1/search`. |
 | Max results | `ANYSEARCH_MAX_RESULTS` | 10 by default, range 1–20 |
 | Zone | `ANYSEARCH_ZONE` | Optional, `cn` or `intl` |
@@ -74,11 +74,11 @@ The configured endpoint receives the API key. Use a trusted endpoint and store t
 Choose the command for your profile. Desktop users can skip this section.
 
 ```sh
-dsh plugin --profile web add dsh-web-search-anysearch@0.1.3
-dsh plugin --profile headless add dsh-web-search-anysearch@0.1.3
+dsh plugin --profile web add dsh-web-search-anysearch@0.1.4
+dsh plugin --profile headless add dsh-web-search-anysearch@0.1.4
 ```
 
-Select `anysearch` in the UI when available. For Headless, make `ANYSEARCH_API_KEY` available to Harness and merge the following into `<DSH_HOME>/profiles/<profile>/cordis.patch.yml`. If an `id: web` entry exists, update only the relevant field. Restart the target process.
+Select `anysearch` in the UI when available. For Headless, merge the following into `<DSH_HOME>/profiles/<profile>/cordis.patch.yml`. If an `id: web` entry exists, update only the relevant field. Restart the target process.
 
 ```yaml
 - id: web
@@ -102,9 +102,9 @@ For Web or Headless, replace `desktop` with the profile name. Restore or remove 
 
 | Symptom | What to check |
 | --- | --- |
-| AnySearch is unloaded or incompatible | Check the profile and plugin version. Install v0.1.3 for Desktop 0.3.0-rc.2, fully quit the app and reopen it. |
+| AnySearch is unloaded or incompatible | Check the profile and plugin version. Install v0.1.4 for Desktop 0.3.0-rc.2, fully quit the app and reopen it. |
 | Another provider handles searches | Check that `anysearch` is saved as the search provider in the active profile. |
-| `WEB_PROVIDER_CREDENTIAL_MISSING` | Configure `ANYSEARCH_API_KEY` for the running Harness process. |
+| `WEB_PROVIDER_CREDENTIAL_MISSING` | Check for an older plugin, upgrade to v0.1.4 and restart Harness. |
 | HTTP 401 or 403 | Check the key, endpoint and access permissions. |
 | HTTP 429 | Reduce request frequency and check your AnySearch quota. |
 

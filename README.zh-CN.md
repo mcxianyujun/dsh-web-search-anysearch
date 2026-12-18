@@ -4,11 +4,11 @@
 
 让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 `web_search` 工具通过 [AnySearch](https://anysearch.com) 搜索网页，返回标题、链接和摘要，并按网址去重。插件使用 Harness 原生搜索接口，无需另开 MCP 服务。
 
-**插件 v0.1.3 需要 AnySearch API Key。** [AnySearch 官方提供少量免密钥调用](https://www.anysearch.com/docs/usage-and-rate-limits)，但[当前版本](src/index.ts)会在发出请求前检查密钥。 DeepSeek 的模型密钥不能用于 AnySearch。插件只接管网页搜索，网页获取和模型选择保持原样。
+**v0.1.4 支持免密钥搜索。** 未配置密钥时，插件会省略 `Authorization` 请求头，使用 [AnySearch 官方免密钥额度](https://www.anysearch.com/docs/usage-and-rate-limits)。已配置的 AnySearch 密钥仍会自动使用。
 
 ## 桌面端快速开始
 
-以下步骤适用于 Windows 版 DeepSeek Harness 0.3.0-rc.2 和插件 v0.1.3。已在桌面端验证提供方加载，并在独立配置中验证安装与卸载。
+以下步骤适用于 Windows 版 DeepSeek Harness 0.3.0-rc.2 和插件 v0.1.4。
 
 ### 1. 安装或升级
 
@@ -17,32 +17,32 @@
 打开新的 PowerShell 窗口，运行以下命令。通过 npm 安装的旧版也可用这条命令升级。
 
 ```powershell
-dsh plugin --profile desktop add dsh-web-search-anysearch@0.1.3
+dsh plugin --profile desktop add dsh-web-search-anysearch@0.1.4
 ```
 
 如果 PowerShell 找不到 `dsh`，默认安装位置可直接运行以下命令。
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-web-search-anysearch@0.1.3
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add dsh-web-search-anysearch@0.1.4
 ```
 
 <details>
 <summary>改用 GitHub 发行包安装</summary>
 
-从 [v0.1.3](https://github.com/mcxianyujun/dsh-web-search-anysearch/releases/tag/v0.1.3) 下载 `dsh-web-search-anysearch-0.1.3.tgz` 和 `SHA256SUMS`。在固定目录中保存安装包，核对 SHA-256 后运行以下命令。配置会引用本地文件路径，请保留安装包。
+从 [v0.1.4](https://github.com/mcxianyujun/dsh-web-search-anysearch/releases/tag/v0.1.4) 下载 `dsh-web-search-anysearch-0.1.4.tgz` 和 `SHA256SUMS`。在固定目录中保存安装包，核对 SHA-256 后运行以下命令。配置会引用本地文件路径，请保留安装包。
 
 ```powershell
-Get-FileHash ./dsh-web-search-anysearch-0.1.3.tgz -Algorithm SHA256
-dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.3.tgz
+Get-FileHash ./dsh-web-search-anysearch-0.1.4.tgz -Algorithm SHA256
+dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.4.tgz
 ```
 
 </details>
 
-### 2. 选择提供方并保存密钥
+### 2. 选择提供方
 
 1. 重新打开桌面端，进入「插件 → 内置插件配置 → 网页搜索与获取」。
 2. 将**网页搜索提供方**设为 `anysearch` 并保存。「网页获取提供方」可以保持原设置。
-3. 在「网页搜索（AnySearch）」设置中填入 AnySearch API Key，保存后检查是否显示已配置。已有密钥时可跳过此步。
+3. 首次免密钥使用可跳过密钥设置。如需使用自己的额度，在「网页搜索（AnySearch）」中填写 AnySearch API Key 并保存。
 
 从 Web 迁移时，插件需要在 `desktop` 配置中单独安装。若同一配置中的旧版通过源码脚本安装，先用对应脚本卸载旧注册，避免重复加载。
 
@@ -60,7 +60,7 @@ dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.3.tgz
 
 | 设置 | 凭据引用 | 默认值与用法 |
 | --- | --- | --- |
-| API Key | `ANYSEARCH_API_KEY` | 必填，使用 AnySearch 的密钥 |
+| API Key | `ANYSEARCH_API_KEY` | 可选，未配置时免密钥搜索 |
 | 接口地址 | `ANYSEARCH_BASE_URL` | `https://api.anysearch.com`，插件自动追加 `/v1/search` |
 | 最大结果数 | `ANYSEARCH_MAX_RESULTS` | 默认 10，可填 1–20 |
 | 区域 | `ANYSEARCH_ZONE` | 可选，`cn` 或 `intl` |
@@ -74,11 +74,11 @@ dsh plugin --profile desktop add ./dsh-web-search-anysearch-0.1.3.tgz
 按使用方式选择一条命令。桌面端用户无需执行。
 
 ```sh
-dsh plugin --profile web add dsh-web-search-anysearch@0.1.3
-dsh plugin --profile headless add dsh-web-search-anysearch@0.1.3
+dsh plugin --profile web add dsh-web-search-anysearch@0.1.4
+dsh plugin --profile headless add dsh-web-search-anysearch@0.1.4
 ```
 
-在有界面的配置中选择 `anysearch`。无界面运行时，确保 Harness 能读取 `ANYSEARCH_API_KEY`，并在 `<DSH_HOME>/profiles/<profile>/cordis.patch.yml` 中合并以下配置。已有 `id: web` 时只更新对应字段，保留其他设置。重启目标进程后生效。
+在有界面的配置中选择 `anysearch`。无界面运行时，在 `<DSH_HOME>/profiles/<profile>/cordis.patch.yml` 中合并以下配置。已有 `id: web` 时只更新对应字段，保留其他设置。重启目标进程后生效。
 
 ```yaml
 - id: web
@@ -102,9 +102,9 @@ Web 或 Headless 用户将 `desktop` 换成对应配置名。手动写入的 `se
 
 | 现象 | 处理方法 |
 | --- | --- |
-| `anysearch（未加载）` 或版本不兼容 | 检查当前配置和插件版本。桌面端 0.3.0-rc.2 请安装 v0.1.3，并完全退出后重开。 |
+| `anysearch（未加载）` 或版本不兼容 | 检查当前配置和插件版本。桌面端 0.3.0-rc.2 请安装 v0.1.4，并完全退出后重开。 |
 | 搜索仍使用其他服务 | 检查「网页搜索提供方」是否已保存为 `anysearch`，以及是否选错了配置。 |
-| `WEB_PROVIDER_CREDENTIAL_MISSING` | 为当前 Harness 进程配置 `ANYSEARCH_API_KEY`。 |
+| `WEB_PROVIDER_CREDENTIAL_MISSING` | 检查是否仍在运行旧版插件，升级到 v0.1.4 后重启。 |
 | HTTP 401 / 403 | 检查密钥、接口地址和访问权限。 |
 | HTTP 429 | 降低请求频率并检查 AnySearch 额度。 |
 

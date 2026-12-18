@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-18
+
+### Fixed
+
+- Allow searches without an API key. Missing and blank keys omit the Authorization header. Configured keys still use Bearer authentication.
+- Update the settings card, Windows installer guidance and both READMEs to describe optional authentication.
+
 ## [0.1.3] - 2026-12-14
 
 ### Desktop support

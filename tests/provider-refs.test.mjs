@@ -46,3 +46,19 @@ assert.equal(call.body.format, 'markdown');
 assert.equal(call.headers.authorization, 'Bearer test-key');
 assert.equal(result.sources[0].url, 'https://r.example/x');
 console.log('OK: credential-ref overrides are honored (url, max_results, zone, language, format, auth header)');
+
+for (const credentials of [{}, { apiKey: ' ' }, { resolveApiKey: async () => undefined }, { resolveApiKey: async () => '  ' }]) {
+  const keyless = new AnySearchProvider(() => ({
+    ...credentials,
+    baseURL: 'https://api.anysearch.com',
+    maxResults: 5,
+    format: 'json',
+    resolveConfigRef: async () => undefined,
+  }));
+  assert.equal(keyless.available(), true);
+  const before = calls.length;
+  const response = await keyless.search({ query: 'keyless' });
+  assert.equal(calls.length, before + 1);
+  assert.equal(new Headers(calls.at(-1).headers).has('authorization'), false);
+  assert.equal(response.sources[0].title, 'T');
+}
